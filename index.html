@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Food Flashcards</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5.0.0/index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-image: url('https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/113af2681-d23f-406d-99d8-0778c6149fe9.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .format-switcher {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .format-btn {
+            padding: 8px 16px;
+            border: 3px solid white;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            font-family: 'Nunito', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .format-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .format-btn.active {
+            background: white;
+            color: #2c3e50;
+            text-shadow: none;
+        }
+
+        .game-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-content {
+            position: relative;
+            z-index: 2;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .title {
+            font-size: clamp(24px, 4vw, 44px);
+            font-weight: 900;
+            color: white;
+            text-shadow: 3px 3px 0 #2c3e50, -2px -2px 0 #2c3e50, 2px -2px 0 #2c3e50, -2px 2px 0 #2c3e50;
+            margin-bottom: 4px;
+            letter-spacing: 2px;
+            flex-shrink: 0;
+        }
+
+        .progress {
+            font-size: clamp(14px, 2vw, 22px);
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            background: white;
+            padding: 4px 16px;
+            border-radius: 16px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        .slider-container {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 0;
+        }
+
+        .slider {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 100%;
+            height: 100%;
+        }
+
+        .card {
+            min-width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            flex: 1;
+            gap: 6px;
+        }
+
+        .card-image {
+            width: auto;
+            max-width: 90%;
+            height: auto;
+            max-height: 58%;
+            object-fit: contain;
+            border: 5px solid white;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+            flex-shrink: 1;
+        }
+
+        .card-image:hover {
+            transform: scale(1.02);
+        }
+
+        .text-boxes {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 85%;
+            max-width: 520px;
+            flex-shrink: 1;
+        }
+
+        .text-box-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .text-box {
+            width: 100%;
+            padding: clamp(8px, 1.5vw, 14px) clamp(12px, 2vw, 24px);
+            border-radius: 12px;
+            text-align: center;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .text-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .text-box:hover::before {
+            left: 100%;
+        }
+
+        .text-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .word-box {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: #1a1a1a;
+            font-size: clamp(28px, 4.5vw, 50px);
+            font-weight: 900;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.3);
+        }
+
+        .transcription-box {
+            background: linear-gradient(135deg, #ffd93d 0%, #ffbe0b 100%);
+            color: #1a1a1a;
+            font-size: clamp(20px, 3.2vw, 34px);
+            font-weight: 700;
+        }
+
+        .translation-box {
+            background: linear-gradient(135deg, #6bcf7f 0%, #4caf50 100%);
+            color: #1a1a1a;
+            font-size: clamp(20px, 3.2vw, 34px);
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.3);
+        }
+
+        .sound-btn {
+            width: clamp(36px, 4.5vw, 48px);
+            height: clamp(36px, 4.5vw, 48px);
+            min-width: clamp(36px, 4.5vw, 48px);
+            border-radius: 50%;
+            border: 3px solid white;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .sound-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.3);
+        }
+
+        .sound-btn:active {
+            transform: scale(0.95);
+        }
+
+        .sound-btn.speaking {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            animation: pulse 0.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .sound-btn svg {
+            width: clamp(16px, 2.2vw, 22px);
+            height: clamp(16px, 2.2vw, 22px);
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 6px;
+        }
+
+        .btn {
+            padding: clamp(10px, 1.5vw, 16px) clamp(18px, 2.5vw, 32px);
+            border: none;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(14px, 2vw, 20px);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            min-width: clamp(120px, 18vw, 200px);
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .listen-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .listen-btn.speaking {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            animation: pulse 1s infinite;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .speaker-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Format: Auto */
+        .game-container.auto {
+            width: 100%;
+            max-width: 1200px;
+            height: calc(100dvh - 70px);
+            max-height: calc(100dvh - 70px);
+        }
+
+        /* Format: 1:1 */
+        .game-container.aspect-1-1 {
+            width: 100%;
+            max-width: calc(100dvh - 90px);
+            aspect-ratio: 1 / 1;
+            height: auto;
+            max-height: calc(100dvh - 90px);
+        }
+
+        /* Tablet */
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+
+            .game-content {
+                padding: 10px;
+            }
+
+            .format-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .card {
+                gap: 5px;
+            }
+
+            .text-boxes {
+                gap: 4px;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            body {
+                padding: 6px;
+            }
+
+            .format-switcher {
+                gap: 5px;
+                margin-bottom: 6px;
+            }
+
+            .format-btn {
+                padding: 6px 10px;
+                font-size: 11px;
+                border-width: 2px;
+            }
+
+            .game-content {
+                padding: 8px;
+            }
+
+            .title {
+                font-size: clamp(20px, 5vw, 32px);
+                margin-bottom: 3px;
+            }
+
+            .progress {
+                font-size: clamp(12px, 3vw, 18px);
+                margin-bottom: 5px;
+                padding: 3px 12px;
+            }
+
+            .card {
+                gap: 3px;
+                padding: 2px;
+            }
+
+            .card-image {
+                border-width: 3px;
+                border-radius: 12px;
+                max-height: 55%;
+            }
+
+            .text-boxes {
+                gap: 3px;
+                width: 92%;
+            }
+
+            .text-box {
+                padding: 5px 8px;
+                border-width: 2px;
+                border-radius: 8px;
+            }
+
+            .text-box-row {
+                gap: 6px;
+            }
+
+            .word-box {
+                font-size: clamp(22px, 5.5vw, 36px);
+            }
+
+            .transcription-box,
+            .translation-box {
+                font-size: clamp(16px, 4vw, 26px);
+            }
+
+            .buttons-container {
+                gap: 8px;
+                margin-top: 4px;
+            }
+
+            .btn {
+                min-width: 110px;
+                padding: 8px 14px;
+                font-size: 13px;
+                border-radius: 10px;
+            }
+
+            .sound-btn {
+                width: 34px;
+                height: 34px;
+                min-width: 34px;
+            }
+        }
+
+        /* Very small screens */
+        @media (max-height: 550px) {
+            .game-content {
+                padding: 6px;
+            }
+
+            .title {
+                font-size: 20px;
+                margin-bottom: 2px;
+            }
+
+            .progress {
+                font-size: 12px;
+                margin-bottom: 4px;
+                padding: 2px 10px;
+            }
+
+            .card {
+                gap: 2px;
+            }
+
+            .card-image {
+                max-height: 50%;
+                border-width: 3px;
+            }
+
+            .text-box {
+                padding: 4px 6px;
+            }
+
+            .word-box {
+                font-size: clamp(18px, 3.5vw, 28px);
+            }
+
+            .transcription-box,
+            .translation-box {
+                font-size: clamp(14px, 2.5vw, 22px);
+            }
+
+            .btn {
+                padding: 6px 10px;
+                font-size: 12px;
+                min-width: 100px;
+            }
+
+            .buttons-container {
+                margin-top: 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="format-switcher">
+        <button class="format-btn active" data-format="auto">Auto</button>
+        <button class="format-btn" data-format="1:1">1:1</button>
+    </div>
+
+    <div class="game-container auto" id="gameContainer">
+        <div class="game-content" id="gameContent">
+            <h1 class="title">MY FOOD</h1>
+            <div class="progress" id="progress">1 / 12</div>
+
+            <div class="slider-container" id="sliderContainer">
+                <div class="slider" id="slider">
+                </div>
+            </div>
+
+            <div class="buttons-container">
+                <button class="btn listen-btn" id="listenBtn">
+                    <svg class="speaker-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                    </svg>
+                    Listen
+                </button>
+                <button class="btn next-btn" id="nextBtn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                word: 'chicken',
+                transcription: '[tʃɪkɪn]',
+                translation: 'курица',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/11db08b0c-afa6-4d91-a62e-0fbc999054e6.png'
+            },
+            {
+                word: 'vegetables',
+                transcription: '[ˈvedʒtəbəlz]',
+                translation: 'овощи',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/13f6ee757-0ca2-43e0-873e-90f1076a9c38.png'
+            },
+            {
+                word: 'jelly',
+                transcription: '[ˈdʒeli]',
+                translation: 'желе',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/197406c0a-70ec-4f78-93b8-8bcae4f58341.png'
+            },
+            {
+                word: 'ice cream',
+                transcription: '[ˌaɪs ˈkriːm]',
+                translation: 'мороженое',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/1e3aa552b-5b9b-4c4a-a17e-ba288a55a601.png'
+            },
+            {
+                word: 'chocolate',
+                transcription: '[ˈtʃɒklət]',
+                translation: 'шоколад',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/1576dde3e-5c88-4403-ba17-3e60b97a86cb.png'
+            },
+            {
+                word: 'water',
+                transcription: '[ˈwɔːtə]',
+                translation: 'вода',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/19987c904-463b-499d-bfb1-4c31c404f7d0.png'
+            },
+            {
+                word: 'eggs',
+                transcription: '[eɡz]',
+                translation: 'яйца',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/11c3b9e05-b535-4006-9421-48c616901f05.png'
+            },
+            {
+                word: 'pizza',
+                transcription: '[ˈpiːtsə]',
+                translation: 'пицца',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/16d7c877c-befb-4a00-ba96-022a00d5b1cc.png'
+            },
+            {
+                word: 'sandwich',
+                transcription: '[ˈsænwɪdʒ]',
+                translation: 'сэндвич',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/1eff0470e-009f-4f67-8037-9909609e6f96.png'
+            },
+            {
+                word: 'cheese',
+                transcription: '[tʃiːz]',
+                translation: 'сыр',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/1d2b1ac61-1001-432d-9928-cb5ea3baba01.png'
+            },
+            {
+                word: 'lemonade',
+                transcription: '[ˌleməˈneɪd]',
+                translation: 'лимонад',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/19ac9825e-8025-4c24-91af-5c035b5ed32e.png'
+            },
+            {
+                word: 'burger',
+                transcription: '[bɜːɡə]',
+                translation: 'бургер',
+                image: 'https://image.qwenlm.ai/public_source/fb1fc8b0-46b0-4e8f-8969-f12598806124/10361d641-fb39-4c8b-9ca5-0dd206eb1e19.png'
+            }
+        ];
+
+        let currentIndex = 0;
+        const slider = document.getElementById('slider');
+        const progress = document.getElementById('progress');
+        const listenBtn = document.getElementById('listenBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const sliderContainer = document.getElementById('sliderContainer');
+        const gameContainer = document.getElementById('gameContainer');
+        const gameContent = document.getElementById('gameContent');
+
+        const speakerSVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
+
+        flashcards.forEach((card, index) => {
+            const cardElement = document.createElement('div');
+            cardElement.className = 'card';
+            cardElement.innerHTML = `
+                <img src="${card.image}" alt="${card.word}" class="card-image">
+                <div class="text-boxes">
+                    <div class="text-box-row">
+                        <div class="text-box word-box">${card.word}</div>
+                        <button class="sound-btn" data-word="${card.word}">${speakerSVG}</button>
+                    </div>
+                    <div class="text-box transcription-box">${card.transcription}</div>
+                    <div class="text-box translation-box">${card.translation}</div>
+                </div>
+            `;
+            slider.appendChild(cardElement);
+        });
+
+        document.querySelectorAll('.sound-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                speakWord(btn.dataset.word, btn);
+            });
+        });
+
+        function updateSlider() {
+            slider.style.transform = `translateX(-${currentIndex * 100}%)`;
+            progress.textContent = `${currentIndex + 1} / ${flashcards.length}`;
+            requestAnimationFrame(fitContent);
+        }
+
+        function fitContent() {
+            const containerRect = gameContainer.getBoundingClientRect();
+            const contentRect = gameContent.getBoundingClientRect();
+            
+            const containerH = containerRect.height;
+            const contentH = contentRect.height;
+            const containerW = containerRect.width;
+            const contentW = contentRect.width;
+
+            const scaleH = containerH / contentH;
+            const scaleW = containerW / contentW;
+            const scale = Math.min(scaleH, scaleW, 1);
+
+            if (scale < 1) {
+                gameContent.style.transform = `scale(${scale})`;
+                gameContent.style.transformOrigin = 'top center';
+            } else {
+                gameContent.style.transform = 'none';
+            }
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % flashcards.length;
+            updateSlider();
+        }
+
+        function speakWord(word, btnElement) {
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'en-GB';
+            utterance.rate = 0.75;
+            utterance.pitch = 1;
+
+            const targetBtn = btnElement || listenBtn;
+
+            utterance.onstart = () => targetBtn.classList.add('speaking');
+            utterance.onend = () => targetBtn.classList.remove('speaking');
+            utterance.onerror = () => targetBtn.classList.remove('speaking');
+
+            speechSynthesis.speak(utterance);
+        }
+
+        nextBtn.addEventListener('click', nextCard);
+        listenBtn.addEventListener('click', () => speakWord(flashcards[currentIndex].word, listenBtn));
+
+        const formatBtns = document.querySelectorAll('.format-btn');
+
+        formatBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                formatBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const format = btn.dataset.format;
+                gameContainer.className = 'game-container';
+
+                if (format === 'auto') {
+                    gameContainer.classList.add('auto');
+                } else if (format === '1:1') {
+                    gameContainer.classList.add('aspect-1-1');
+                }
+
+                setTimeout(() => {
+                    gameContent.style.transform = 'none';
+                    requestAnimationFrame(fitContent);
+                }, 50);
+            });
+        });
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        sliderContainer.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        sliderContainer.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) {
+                    nextCard();
+                } else {
+                    currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+                    updateSlider();
+                }
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextCard();
+            else if (e.key === 'ArrowLeft') {
+                currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+                updateSlider();
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                speakWord(flashcards[currentIndex].word, listenBtn);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            gameContent.style.transform = 'none';
+            requestAnimationFrame(fitContent);
+        });
+
+        window.addEventListener('load', () => {
+            requestAnimationFrame(fitContent);
+        });
+
+        updateSlider();
+    </script>
+</body>
+</html>
